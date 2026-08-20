@@ -1,0 +1,6 @@
+{
+  "name": "StreamFlow",
+  "description": "Aplicación profesional y ultra rápida para buscar, reproducir en streaming y descargar música MP3 y videos en alta definición sin lag.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
