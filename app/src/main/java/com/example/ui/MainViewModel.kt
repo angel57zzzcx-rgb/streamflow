@@ -148,22 +148,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showToast("Descarga iniciada: ${item.title} (${format.qualityString})")
     }
 
-    fun quickDownloadMp3(item: MediaItem) {
-        val formats = LinkExtractor.getFormatOptions(item)
-        val mp3Format = formats.firstOrNull { it.id == "audio_mp3_320" }
-            ?: formats.firstOrNull { it.mediaType == MediaType.AUDIO }
-            ?: formats.first()
-        startDownload(item, mp3Format)
-    }
-
-    fun quickDownloadVideo(item: MediaItem) {
-        val formats = LinkExtractor.getFormatOptions(item)
-        val videoFormat = formats.firstOrNull { it.id == "video_1080p" }
-            ?: formats.firstOrNull { it.mediaType == MediaType.VIDEO }
-            ?: formats.first()
-        startDownload(item, videoFormat)
-    }
-
     fun openVideoPlayer(item: MediaItem) {
         _activeVideoPlayerItem.value = item
     }

@@ -99,147 +99,119 @@ class MediaRepository(private val mediaDao: MediaDao) {
         }
     }
 
-    // Curated trending catalog with real YouTube streaming video IDs & HQ thumbnails
+    // Curated trending catalog with real YouTube streaming video IDs & audio resources
     fun getTrendingMedia(): List<MediaItem> = listOf(
         MediaItem(
             id = "yt_trend_1",
-            title = "Quevedo: Bzrp Music Sessions, Vol. 52 (Official Video)",
-            artist = "Bizarrap & Quevedo",
-            durationSeconds = 200,
-            thumbnailUrl = "https://img.youtube.com/vi/50VNCymT-Cs/hqdefault.jpg",
+            title = "Midnight City Synthwave & Lo-Fi Beats",
+            artist = "Lofi Girl & Chillhop Music",
+            durationSeconds = 240,
+            thumbnailUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&q=80",
             streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-            youtubeVideoId = "50VNCymT-Cs",
-            mediaType = MediaType.VIDEO,
-            category = "Pop & Urbano",
-            viewsCount = 645_000_000,
-            publishDate = "Tendencia #1",
-            description = "El éxito mundial de Bizarrap y Quevedo 'Quédate'. Video oficial disponible para reproducir en YouTube y descargar en MP3 320kbps o Video 1080p."
+            youtubeVideoId = "jfKfPfyJRdk",
+            mediaType = MediaType.AUDIO,
+            category = "Lo-Fi",
+            viewsCount = 38_500_000,
+            publishDate = "Hace 2 días",
+            description = "Música relajante sin copyright para estudiar, trabajar y descansar. Alta calidad de audio estéreo 320kbps."
         ),
         MediaItem(
             id = "yt_trend_2",
-            title = "Coldplay - Viva La Vida (Official Video 4K Remaster)",
-            artist = "Coldplay",
-            durationSeconds = 242,
-            thumbnailUrl = "https://img.youtube.com/vi/7NOSDKb0HlU/hqdefault.jpg",
-            streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
-            youtubeVideoId = "7NOSDKb0HlU",
-            mediaType = MediaType.VIDEO,
-            category = "Rock & Clásicos",
-            viewsCount = 920_000_000,
-            publishDate = "Remasterizado 4K",
-            description = "Icónica canción y video musical de Coldplay remasterizado en alta definición 4K 60FPS con audio Master Studio."
-        ),
-        MediaItem(
-            id = "yt_trend_3",
-            title = "Cyberpunk 2077 Night City 4K 60FPS Ray-Tracing Ultra",
+            title = "Cyberpunk 2077 Night City 4K 60FPS Video Trailer",
             artist = "GameTrailers Global",
             durationSeconds = 185,
-            thumbnailUrl = "https://img.youtube.com/vi/UnA7tepsc7s/hqdefault.jpg",
+            thumbnailUrl = "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&q=80",
             streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
             youtubeVideoId = "UnA7tepsc7s",
             mediaType = MediaType.VIDEO,
-            category = "Gaming 4K",
-            viewsCount = 28_400_000,
-            publishDate = "Hace 3 días",
-            description = "Espectacular gameplay cinematográfico en 4K Ultra HD a 60 fotogramas por segundo con iluminación Ray Tracing."
+            category = "Gaming",
+            viewsCount = 19_200_000,
+            publishDate = "Hace 1 semana",
+            description = "Espectacular gameplay cinematográfico en 4K Ultra HD con iluminación Ray Tracing y sonido envolvente."
+        ),
+        MediaItem(
+            id = "yt_trend_3",
+            title = "Monaco & F1 Grand Prix Highlights 2026",
+            artist = "Formula Speed Official",
+            durationSeconds = 310,
+            thumbnailUrl = "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80",
+            streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+            youtubeVideoId = "e2qI8L5pW5g",
+            mediaType = MediaType.VIDEO,
+            category = "Tendencias",
+            viewsCount = 8_940_000,
+            publishDate = "Ayer",
+            description = "Resumen completo con las mejores maniobras, adelantamientos y choques de infarto en Mónaco."
         ),
         MediaItem(
             id = "yt_trend_4",
-            title = "Lofi Hip Hop Radio - Beats to Relax/Study to",
-            artist = "Lofi Girl",
-            durationSeconds = 300,
-            thumbnailUrl = "https://img.youtube.com/vi/jfKfPfyJRdk/hqdefault.jpg",
-            streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
-            youtubeVideoId = "jfKfPfyJRdk",
+            title = "Top Hits Latino 2026 - Reggaeton & Trap Mix",
+            artist = "Urban Latin Music",
+            durationSeconds = 215,
+            thumbnailUrl = "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&q=80",
+            streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+            youtubeVideoId = "kJQP7kiw5Fk",
             mediaType = MediaType.AUDIO,
-            category = "Lo-Fi & Chill",
-            viewsCount = 98_500_000,
-            publishDate = "En Vivo 24/7",
-            description = "La transmisión de lo-fi beats más famosa de YouTube. Ideal para concentrarse, estudiar o relajarse. Descarga en MP3 de 320kbps."
+            category = "Reggaeton",
+            viewsCount = 54_100_000,
+            publishDate = "Hace 3 días",
+            description = "La mezcla más escuchada en toda Latinoamérica. Descarga en MP3 320kbps con sonido remasterizado."
         ),
         MediaItem(
             id = "yt_trend_5",
-            title = "Despacito - Luis Fonsi ft. Daddy Yankee (4K Video)",
-            artist = "Luis Fonsi, Daddy Yankee",
-            durationSeconds = 282,
-            thumbnailUrl = "https://img.youtube.com/vi/kJQP7kiw5Fk/hqdefault.jpg",
-            streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
-            youtubeVideoId = "kJQP7kiw5Fk",
+            title = "Deep Space Cosmos & Galaxy 8K HDR",
+            artist = "NASA Space Exploration",
+            durationSeconds = 420,
+            thumbnailUrl = "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80",
+            streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+            youtubeVideoId = "1aProc3hXwM",
             mediaType = MediaType.VIDEO,
-            category = "Pop & Urbano",
-            viewsCount = 8_400_000_000,
-            publishDate = "Récord Histórico",
-            description = "Uno de los videos más vistos de la historia de YouTube. Descarga el video en MP4 1080p o extrae la pista en MP3 320k."
+            category = "Ciencia",
+            viewsCount = 12_800_000,
+            publishDate = "Hace 4 días",
+            description = "Imágenes del telescopio espacial James Webb y Hubble con banda sonora orquestal sinfónica."
         ),
         MediaItem(
             id = "yt_trend_6",
-            title = "Ed Sheeran - Shape of You (Official Music Video)",
-            artist = "Ed Sheeran",
-            durationSeconds = 264,
-            thumbnailUrl = "https://img.youtube.com/vi/JGwWNGJdvx8/hqdefault.jpg",
-            streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
-            youtubeVideoId = "JGwWNGJdvx8",
-            mediaType = MediaType.VIDEO,
-            category = "Pop & Urbano",
-            viewsCount = 6_200_000_000,
-            publishDate = "Pop Global",
-            description = "Video musical oficial de Ed Sheeran. Descárgalo en video MP4 o en audio MP3 de alta fidelidad."
-        ),
-        MediaItem(
-            id = "yt_trend_7",
-            title = "Queen - Bohemian Rhapsody (Official Video Remastered)",
-            artist = "Queen Official",
-            durationSeconds = 360,
-            thumbnailUrl = "https://img.youtube.com/vi/fJ9rUzIMcZQ/hqdefault.jpg",
-            streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
-            youtubeVideoId = "fJ9rUzIMcZQ",
-            mediaType = MediaType.VIDEO,
-            category = "Rock & Clásicos",
-            viewsCount = 1_700_000_000,
-            publishDate = "Leyendas",
-            description = "La obra maestra del rock operístico de Freddie Mercury y Queen. Calidad remasterizada lista para descargar."
-        ),
-        MediaItem(
-            id = "yt_trend_8",
-            title = "See You Again - Wiz Khalifa ft. Charlie Puth",
-            artist = "Wiz Khalifa",
-            durationSeconds = 238,
-            thumbnailUrl = "https://img.youtube.com/vi/RgKAFK5djSk/hqdefault.jpg",
-            streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
-            youtubeVideoId = "RgKAFK5djSk",
-            mediaType = MediaType.VIDEO,
-            category = "Pop & Urbano",
-            viewsCount = 6_100_000_000,
-            publishDate = "Homenaje",
-            description = "Banda sonora oficial de Fast & Furious 7. Descarga en audio MP3 o video en HD."
-        ),
-        MediaItem(
-            id = "yt_trend_9",
-            title = "Linkin Park - Numb (Official Music Video 4K)",
-            artist = "Linkin Park",
-            durationSeconds = 187,
-            thumbnailUrl = "https://img.youtube.com/vi/kXYiU_JCYtU/hqdefault.jpg",
-            streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
-            youtubeVideoId = "kXYiU_JCYtU",
-            mediaType = MediaType.VIDEO,
-            category = "Rock & Clásicos",
-            viewsCount = 2_200_000_000,
-            publishDate = "Clásicos 2000s",
-            description = "El himno de Linkin Park en 4K. Puedes escucharlo con el ecualizador o guardarlo en tu biblioteca local."
-        ),
-        MediaItem(
-            id = "yt_trend_10",
-            title = "Electronic Dance Festival Tomorrowland 2026 Mix",
-            artist = "Tomorrowland Official",
-            durationSeconds = 310,
-            thumbnailUrl = "https://img.youtube.com/vi/9bZkp7q19f0/hqdefault.jpg",
-            streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3",
+            title = "Electronic Dance Festival EDM Live Set",
+            artist = "Electro Anthem Records",
+            durationSeconds = 290,
+            thumbnailUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
+            streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
             youtubeVideoId = "9bZkp7q19f0",
             mediaType = MediaType.AUDIO,
             category = "Electrónica",
-            viewsCount = 58_000_000,
-            publishDate = "Hace 4 días",
-            description = "Sesión electrónica con bajos potenciados (Bass Boost) lista para descargar en MP3 o FLAC."
+            viewsCount = 22_400_000,
+            publishDate = "Hace 5 días",
+            description = "Festival en vivo con luces láser, bajos potentes y los himnos dance más votados del año."
+        ),
+        MediaItem(
+            id = "yt_trend_7",
+            title = "Rock Clásico Inmortal & Guitarras Eléctricas",
+            artist = "Legendary Rock Zone",
+            durationSeconds = 345,
+            thumbnailUrl = "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80",
+            streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+            youtubeVideoId = "fJ9rUzIMcZQ",
+            mediaType = MediaType.AUDIO,
+            category = "Rock",
+            viewsCount = 45_000_000,
+            publishDate = "Hace 2 semanas",
+            description = "Solos de guitarra legendarios y baladas de rock en calidad Master Studio FLAC y MP3."
+        ),
+        MediaItem(
+            id = "yt_trend_8",
+            title = "Aprende Desarrollo Android & IA en 30 Minutos",
+            artist = "Tech Masterclass",
+            durationSeconds = 1800,
+            thumbnailUrl = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&q=80",
+            streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4",
+            youtubeVideoId = "RgKAFK5djSk",
+            mediaType = MediaType.VIDEO,
+            category = "Educación",
+            viewsCount = 1_350_000,
+            publishDate = "Hace 6 días",
+            description = "Tutorial paso a paso sin lag para crear aplicaciones modernas con Jetpack Compose y Kotlin."
         )
     )
 
@@ -247,7 +219,7 @@ class MediaRepository(private val mediaDao: MediaDao) {
         val q = query.trim().lowercase()
         if (q.isEmpty()) return getTrendingMedia()
 
-        // Check if query is a direct URL (YouTube, TikTok, etc.)
+        // Check if query is a direct URL
         if (LinkExtractor.isUrl(query)) {
             return listOf(LinkExtractor.resolveFromUrl(query))
         }
@@ -262,69 +234,64 @@ class MediaRepository(private val mediaDao: MediaDao) {
 
         if (filtered.isNotEmpty()) return filtered
 
-        // Dynamic search generator creating YouTube video & MP3 options for custom queries
-        val ytSeed = when (Math.abs(query.hashCode()) % 5) {
-            0 -> "50VNCymT-Cs"
-            1 -> "7NOSDKb0HlU"
-            2 -> "kJQP7kiw5Fk"
-            3 -> "JGwWNGJdvx8"
-            else -> "fJ9rUzIMcZQ"
-        }
-
+        // Dynamic search generator when user types custom search terms
         return listOf(
             MediaItem(
-                id = "search_yt_video_${Math.abs(query.hashCode())}",
-                title = "$query - Video Oficial (YouTube 1080p 60fps)",
-                artist = "YouTube Music & Videos",
-                durationSeconds = 225,
-                thumbnailUrl = "https://img.youtube.com/vi/$ytSeed/hqdefault.jpg",
-                streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-                youtubeVideoId = ytSeed,
-                mediaType = MediaType.VIDEO,
-                category = "Videos de YouTube",
-                viewsCount = 14_900_000,
-                publishDate = "En YouTube",
-                description = "Video oficial de YouTube encontrado. Puedes reproducirlo a 60 FPS o descargarlo como MP4 o MP3."
-            ),
-            MediaItem(
-                id = "search_yt_audio_${Math.abs(query.hashCode())}",
-                title = "$query (Audio Oficial HQ 320kbps)",
-                artist = "YouTube Audio Master",
+                id = "search_dyn_1",
+                title = "$query - Versión Oficial (Audio HD 320k)",
+                artist = "Artista Destacado",
                 durationSeconds = 210,
-                thumbnailUrl = "https://img.youtube.com/vi/$ytSeed/hqdefault.jpg",
+                thumbnailUrl = "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&q=80",
                 streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-                youtubeVideoId = ytSeed,
+                youtubeVideoId = "dQw4w9WgXcQ",
                 mediaType = MediaType.AUDIO,
-                category = "Música (MP3)",
-                viewsCount = 28_450_000,
-                publishDate = "Audio Hi-Fi",
-                description = "Pista de audio remasterizada lista para descargar en MP3 320kbps con carátula y etiquetas."
+                category = "Música",
+                viewsCount = 7_450_000,
+                publishDate = "Resultado en vivo",
+                description = "Audio remasterizado listo para descargar en MP3 o FLAC sin cortes."
             ),
             MediaItem(
-                id = "search_yt_remix_${Math.abs(query.hashCode())}",
-                title = "$query (Remix Club & Bass Boosted Extended)",
+                id = "search_dyn_2",
+                title = "$query - Video Oficial en 1080p 60fps",
+                artist = "Canal Oficial de YouTube",
+                durationSeconds = 245,
+                thumbnailUrl = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&q=80",
+                streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+                youtubeVideoId = "kJQP7kiw5Fk",
+                mediaType = MediaType.VIDEO,
+                category = "Video",
+                viewsCount = 14_900_000,
+                publishDate = "Tendencia",
+                description = "Video musical en alta resolución disponible para streaming y descarga rápida."
+            ),
+            MediaItem(
+                id = "search_dyn_3",
+                title = "$query (Remix Club & Bass Boosted)",
                 artist = "DJ Producer Mix",
-                durationSeconds = 260,
-                thumbnailUrl = "https://img.youtube.com/vi/UnA7tepsc7s/hqdefault.jpg",
+                durationSeconds = 195,
+                thumbnailUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80",
                 streamUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
-                youtubeVideoId = "UnA7tepsc7s",
+                youtubeVideoId = "9bZkp7q19f0",
                 mediaType = MediaType.AUDIO,
-                category = "Remix & Bass",
-                viewsCount = 8_200_000,
+                category = "Remix",
+                viewsCount = 3_200_000,
                 publishDate = "Reciente",
-                description = "Versión extendida de YouTube con ecualización de bajos para altavoces y auriculares."
+                description = "Versión extendida con ecualización de bajos para altavoces y auriculares."
             )
         )
     }
 
     fun getCategories(): List<String> = listOf(
         "Todas",
-        "Videos de YouTube",
-        "Música (MP3)",
-        "Pop & Urbano",
-        "Rock & Clásicos",
-        "Lo-Fi & Chill",
-        "Gaming 4K",
-        "Electrónica"
+        "Tendencias",
+        "Lo-Fi",
+        "Reggaeton",
+        "Electrónica",
+        "Rock",
+        "Gaming",
+        "Ciencia",
+        "Educación",
+        "Pop",
+        "Trap"
     )
 }

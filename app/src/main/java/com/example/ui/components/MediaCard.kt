@@ -25,9 +25,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SmartDisplay
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -55,7 +52,6 @@ import com.example.data.model.MediaType
 import com.example.ui.theme.CardSurfaceDark
 import com.example.ui.theme.CardSurfaceHighlight
 import com.example.ui.theme.CyanPrimary
-import com.example.ui.theme.EmeraldSuccess
 import com.example.ui.theme.GlassBorder
 import com.example.ui.theme.PinkAccent
 import com.example.ui.theme.TextMutedDark
@@ -69,8 +65,6 @@ fun MediaCardHorizontal(
     onPlay: () -> Unit,
     onDownloadClick: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onDownloadMp3: (() -> Unit)? = null,
-    onDownloadVideo: (() -> Unit)? = null,
     onEditMetadata: (() -> Unit)? = null,
     onTrimAudio: (() -> Unit)? = null,
     onConvertToAudio: (() -> Unit)? = null,
@@ -89,10 +83,10 @@ fun MediaCardHorizontal(
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Thumbnail with duration and YouTube badge
+        // Thumbnail with duration overlay
         Box(
             modifier = Modifier
-                .size(92.dp)
+                .size(88.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(CardSurfaceHighlight)
         ) {
@@ -103,30 +97,13 @@ fun MediaCardHorizontal(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Play overlay icon in center
-            Box(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.55f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = "Reproducir",
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
             // Duration badge
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(4.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(Color.Black.copy(alpha = 0.8f))
+                    .background(Color.Black.copy(alpha = 0.75f))
                     .padding(horizontal = 4.dp, vertical = 2.dp)
             ) {
                 Text(
@@ -137,34 +114,24 @@ fun MediaCardHorizontal(
                 )
             }
 
-            // Media type or YouTube badge
+            // Media type icon badge
             Box(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(4.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(CircleShape)
                     .background(
-                        if (item.youtubeVideoId.isNotEmpty()) Color(0xFFFF0000).copy(alpha = 0.9f)
-                        else if (item.mediaType == MediaType.AUDIO) VioletSecondary.copy(alpha = 0.9f)
-                        else CyanPrimary.copy(alpha = 0.9f)
+                        if (item.mediaType == MediaType.AUDIO) VioletSecondary.copy(alpha = 0.85f)
+                        else CyanPrimary.copy(alpha = 0.85f)
                     )
-                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                    .padding(4.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    if (item.youtubeVideoId.isNotEmpty()) {
-                        Icon(Icons.Default.SmartDisplay, contentDescription = null, tint = Color.White, modifier = Modifier.size(10.dp))
-                        Text("YouTube", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    } else if (item.mediaType == MediaType.AUDIO) {
-                        Icon(Icons.Default.MusicNote, contentDescription = null, tint = Color.White, modifier = Modifier.size(10.dp))
-                        Text("MP3", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    } else {
-                        Icon(Icons.Default.Movie, contentDescription = null, tint = Color.Black, modifier = Modifier.size(10.dp))
-                        Text("MP4", color = Color.Black, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
+                Icon(
+                    imageVector = if (item.mediaType == MediaType.AUDIO) Icons.Default.MusicNote else Icons.Default.Movie,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(10.dp)
+                )
             }
         }
 
@@ -221,25 +188,24 @@ fun MediaCardHorizontal(
 
         Spacer(modifier = Modifier.width(6.dp))
 
-        // Action Download Button & Menu
+        // Action Buttons
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            // Main Download selector button
             IconButton(
                 onClick = onDownloadClick,
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
-                    .background(CyanPrimary)
+                    .background(CyanPrimary.copy(alpha = 0.15f))
                     .testTag("download_button_${item.id}")
             ) {
                 Icon(
                     imageVector = Icons.Default.Download,
-                    contentDescription = "Descargar MP3 o Video",
-                    tint = Color(0xFF381E72),
-                    modifier = Modifier.size(20.dp)
+                    contentDescription = "Descargar",
+                    tint = CyanPrimary,
+                    modifier = Modifier.size(18.dp)
                 )
             }
 
@@ -261,24 +227,6 @@ fun MediaCardHorizontal(
                     onDismissRequest = { menuExpanded = false },
                     modifier = Modifier.background(CardSurfaceDark)
                 ) {
-                    DropdownMenuItem(
-                        text = { Text("Descargar MP3 (320 kbps)", color = CyanPrimary, fontWeight = FontWeight.Bold) },
-                        leadingIcon = { Icon(Icons.Default.Headphones, contentDescription = null, tint = CyanPrimary) },
-                        onClick = {
-                            menuExpanded = false
-                            if (onDownloadMp3 != null) onDownloadMp3() else onDownloadClick()
-                        }
-                    )
-
-                    DropdownMenuItem(
-                        text = { Text("Descargar Video MP4 (1080p/4K)", color = TextPrimaryDark, fontWeight = FontWeight.Bold) },
-                        leadingIcon = { Icon(Icons.Default.Movie, contentDescription = null, tint = VioletSecondary) },
-                        onClick = {
-                            menuExpanded = false
-                            if (onDownloadVideo != null) onDownloadVideo() else onDownloadClick()
-                        }
-                    )
-
                     DropdownMenuItem(
                         text = {
                             Text(
@@ -331,7 +279,7 @@ fun MediaCardHorizontal(
 
                     if (item.isDownloaded && onDelete != null) {
                         DropdownMenuItem(
-                            text = { Text("Eliminar Archivo", color = Color(0xFFF2B8B5)) },
+                            text = { Text("Eliminar Archivo", color = Color(0xFFFF5449)) },
                             onClick = {
                                 menuExpanded = false
                                 onDelete()
@@ -349,8 +297,6 @@ fun VideoFeatureCard(
     item: MediaItem,
     onPlay: () -> Unit,
     onDownloadClick: () -> Unit,
-    onDownloadMp3: () -> Unit,
-    onDownloadVideo: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -359,14 +305,13 @@ fun VideoFeatureCard(
             .clip(RoundedCornerShape(20.dp))
             .background(CardSurfaceDark)
             .border(1.dp, GlassBorder, RoundedCornerShape(20.dp))
+            .clickable { onPlay() }
     ) {
-        // Thumbnail & Video Player Trigger Area
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(190.dp)
+                .height(180.dp)
                 .background(CardSurfaceHighlight)
-                .clickable { onPlay() }
         ) {
             AsyncImage(
                 model = item.thumbnailUrl,
@@ -381,26 +326,25 @@ fun VideoFeatureCard(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f))
                         )
                     )
             )
 
-            // Center Play Icon with ripple
+            // Center Play Icon
             Box(
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .size(56.dp)
+                    .size(52.dp)
                     .clip(CircleShape)
-                    .background(CyanPrimary.copy(alpha = 0.9f))
-                    .border(2.dp, Color.White.copy(alpha = 0.5f), CircleShape),
+                    .background(CyanPrimary.copy(alpha = 0.85f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.PlayArrow,
-                    contentDescription = "Reproducir Video en YouTube",
-                    tint = Color(0xFF381E72),
-                    modifier = Modifier.size(34.dp)
+                    contentDescription = "Reproducir",
+                    tint = Color.Black,
+                    modifier = Modifier.size(30.dp)
                 )
             }
 
@@ -408,10 +352,10 @@ fun VideoFeatureCard(
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(10.dp)
+                    .padding(8.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(Color.Black.copy(alpha = 0.85f))
-                    .padding(horizontal = 7.dp, vertical = 3.dp)
+                    .background(Color.Black.copy(alpha = 0.8f))
+                    .padding(horizontal = 6.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = item.formattedDuration,
@@ -421,96 +365,62 @@ fun VideoFeatureCard(
                 )
             }
 
-            // YouTube Quality badge
+            // Quality badge
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(10.dp)
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(Color(0xFFFF0000).copy(alpha = 0.9f))
-                    .padding(horizontal = 7.dp, vertical = 3.dp)
+                    .background(PinkAccent.copy(alpha = 0.9f))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(Icons.Default.SmartDisplay, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
-                    Text(
-                        text = "YouTube 4K 60FPS",
-                        color = Color.White,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                Text(
+                    text = "4K 60FPS",
+                    color = Color.White,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
 
-        // Info and Direct Dual Download Buttons
         Column(
             modifier = Modifier.padding(14.dp)
         ) {
-            Text(
-                text = item.title,
-                color = TextPrimaryDark,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(3.dp))
-            Text(
-                text = "${item.artist} • ${item.formattedViews} • ${item.publishDate}",
-                color = TextSecondaryDark,
-                fontSize = 12.sp
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Direct Action Buttons: MP3 and Video (MP4)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(
-                    onClick = onDownloadMp3,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CyanPrimary,
-                        contentColor = Color(0xFF381E72)
-                    ),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(42.dp)
-                        .testTag("featured_download_mp3")
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(Icons.Default.Headphones, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Text("Descargar MP3", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = item.title,
+                        color = TextPrimaryDark,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "${item.artist} • ${item.formattedViews}",
+                        color = TextSecondaryDark,
+                        fontSize = 12.sp
+                    )
                 }
 
-                Button(
-                    onClick = onDownloadVideo,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = VioletSecondary,
-                        contentColor = Color(0xFF332D41)
-                    ),
-                    shape = RoundedCornerShape(12.dp),
+                IconButton(
+                    onClick = onDownloadClick,
                     modifier = Modifier
-                        .weight(1f)
-                        .height(42.dp)
-                        .testTag("featured_download_video")
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(CyanPrimary)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(Icons.Default.Movie, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Text("Descargar Video", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
+                    Icon(
+                        imageVector = Icons.Default.Download,
+                        contentDescription = "Descargar Video",
+                        tint = Color.Black,
+                        modifier = Modifier.size(22.dp)
+                    )
                 }
             }
         }

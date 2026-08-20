@@ -23,11 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ElectricBolt
 import androidx.compose.material.icons.filled.FlashOn
-import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -37,13 +34,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.example.data.model.MediaItem
 import com.example.data.model.MediaType
 import com.example.ui.components.MediaCardHorizontal
@@ -68,16 +62,11 @@ fun HomeScreen(
     onSelectCategory: (String) -> Unit,
     onPlayItem: (MediaItem) -> Unit,
     onDownloadItem: (MediaItem) -> Unit,
-    onDownloadMp3: (MediaItem) -> Unit,
-    onDownloadVideo: (MediaItem) -> Unit,
     onToggleFavorite: (MediaItem) -> Unit,
     onPasteLink: (String) -> Unit,
     onSearchClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val youtubeVideos = trendingItems.filter { it.youtubeVideoId.isNotEmpty() || it.mediaType == MediaType.VIDEO }
-    val featuredVideo = youtubeVideos.firstOrNull()
-
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -118,8 +107,8 @@ fun HomeScreen(
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
                                 Text(
-                                    text = "YOUTUBE & MP3 PRO",
-                                    color = Color(0xFF381E72),
+                                    text = "PRO 60FPS",
+                                    color = Color.Black,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Black
                                 )
@@ -127,7 +116,7 @@ fun HomeScreen(
                         }
 
                         Text(
-                            text = "Descarga videos de YouTube en MP4 y música en MP3 320kbps",
+                            text = "Descargas de música y videos en alta calidad sin lag",
                             color = TextSecondaryDark,
                             fontSize = 12.sp
                         )
@@ -158,7 +147,7 @@ fun HomeScreen(
                     onQueryChange = {},
                     onSearch = { onSearchClick() },
                     onPasteLink = onPasteLink,
-                    placeholderText = "Buscar videos de YouTube, canciones o pegar link...",
+                    placeholderText = "Buscar canciones, videos de YouTube o pegar link...",
                     modifier = Modifier.clickable { onSearchClick() }
                 )
             }
@@ -195,7 +184,7 @@ fun HomeScreen(
                         ) {
                             Icon(Icons.Default.FlashOn, contentDescription = null, tint = CyanPrimary, modifier = Modifier.size(18.dp))
                             Text(
-                                text = "Descargador de YouTube a MP3 / Video",
+                                text = "Descargador Instantáneo",
                                 color = CyanPrimary,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
@@ -203,7 +192,7 @@ fun HomeScreen(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Pega cualquier enlace de YouTube o Shorts para descargar la pista de audio MP3 (320k) o el video completo (1080p/4K).",
+                            text = "Pega enlaces de YouTube, Shorts, TikTok o música y descarga en MP3 320kbps o Video 4K con 1 toque.",
                             color = TextSecondaryDark,
                             fontSize = 12.sp,
                             lineHeight = 16.sp
@@ -252,7 +241,7 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = category,
-                            color = if (isSelected) Color(0xFF381E72) else TextPrimaryDark,
+                            color = if (isSelected) Color.Black else TextPrimaryDark,
                             fontSize = 13.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                         )
@@ -261,7 +250,8 @@ fun HomeScreen(
             }
         }
 
-        // Featured YouTube Video section
+        // Featured Video section
+        val featuredVideo = trendingItems.firstOrNull { it.mediaType == MediaType.VIDEO }
         if (featuredVideo != null) {
             item {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -281,165 +271,8 @@ fun HomeScreen(
                     VideoFeatureCard(
                         item = featuredVideo,
                         onPlay = { onPlayItem(featuredVideo) },
-                        onDownloadClick = { onDownloadItem(featuredVideo) },
-                        onDownloadMp3 = { onDownloadMp3(featuredVideo) },
-                        onDownloadVideo = { onDownloadVideo(featuredVideo) }
+                        onDownloadClick = { onDownloadItem(featuredVideo) }
                     )
-                }
-            }
-        }
-
-        // Horizontal Carousel: Videos de YouTube para Descargar
-        if (youtubeVideos.size > 1) {
-            item {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(Icons.Default.SmartDisplay, contentDescription = null, tint = Color(0xFFFF0000), modifier = Modifier.size(18.dp))
-                            Text(
-                                text = "Videos de YouTube en Tendencia",
-                                color = TextPrimaryDark,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(youtubeVideos.drop(1), key = { "yt_carousel_${it.id}" }) { videoItem ->
-                            Box(
-                                modifier = Modifier
-                                    .width(220.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(CardSurfaceDark)
-                                    .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
-                                    .clickable { onPlayItem(videoItem) }
-                                    .padding(10.dp)
-                            ) {
-                                Column {
-                                    // Thumbnail
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(115.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(CardSurfaceHighlight)
-                                    ) {
-                                        AsyncImage(
-                                            model = videoItem.thumbnailUrl,
-                                            contentDescription = videoItem.title,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize()
-                                        )
-
-                                        // Badge
-                                        Box(
-                                            modifier = Modifier
-                                                .align(Alignment.TopStart)
-                                                .padding(4.dp)
-                                                .clip(RoundedCornerShape(4.dp))
-                                                .background(Color(0xFFFF0000).copy(alpha = 0.9f))
-                                                .padding(horizontal = 4.dp, vertical = 2.dp)
-                                        ) {
-                                            Text("YouTube", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                        }
-
-                                        // Duration
-                                        Box(
-                                            modifier = Modifier
-                                                .align(Alignment.BottomEnd)
-                                                .padding(4.dp)
-                                                .clip(RoundedCornerShape(4.dp))
-                                                .background(Color.Black.copy(alpha = 0.8f))
-                                                .padding(horizontal = 4.dp, vertical = 2.dp)
-                                        ) {
-                                            Text(videoItem.formattedDuration, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    Text(
-                                        text = videoItem.title,
-                                        color = TextPrimaryDark,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-
-                                    Spacer(modifier = Modifier.height(2.dp))
-
-                                    Text(
-                                        text = videoItem.artist,
-                                        color = CyanPrimary,
-                                        fontSize = 11.sp,
-                                        maxLines = 1
-                                    )
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    // Direct Dual Buttons for this video
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
-                                                .background(CyanPrimary.copy(alpha = 0.2f))
-                                                .border(1.dp, CyanPrimary.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
-                                                .clickable { onDownloadMp3(videoItem) }
-                                                .padding(vertical = 5.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(2.dp)
-                                            ) {
-                                                Icon(Icons.Default.Headphones, contentDescription = null, tint = CyanPrimary, modifier = Modifier.size(12.dp))
-                                                Text("MP3", color = CyanPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                            }
-                                        }
-
-                                        Box(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clip(RoundedCornerShape(8.dp))
-                                                .background(VioletSecondary.copy(alpha = 0.2f))
-                                                .border(1.dp, VioletSecondary.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
-                                                .clickable { onDownloadVideo(videoItem) }
-                                                .padding(vertical = 5.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(2.dp)
-                                            ) {
-                                                Icon(Icons.Default.Movie, contentDescription = null, tint = VioletSecondary, modifier = Modifier.size(12.dp))
-                                                Text("Video", color = VioletSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -453,7 +286,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Música y Videos de YouTube para Descargar",
+                        text = "Música y Videos Populares",
                         color = TextPrimaryDark,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
@@ -474,8 +307,6 @@ fun HomeScreen(
                 item = item,
                 onPlay = { onPlayItem(item) },
                 onDownloadClick = { onDownloadItem(item) },
-                onDownloadMp3 = { onDownloadMp3(item) },
-                onDownloadVideo = { onDownloadVideo(item) },
                 onToggleFavorite = { onToggleFavorite(item) },
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
