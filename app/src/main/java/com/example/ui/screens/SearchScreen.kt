@@ -68,6 +68,8 @@ fun SearchScreen(
     isSearching: Boolean,
     onPlayItem: (MediaItem) -> Unit,
     onDownloadItem: (MediaItem) -> Unit,
+    onDownloadMp3: (MediaItem) -> Unit,
+    onDownloadVideo: (MediaItem) -> Unit,
     onToggleFavorite: (MediaItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -92,7 +94,7 @@ fun SearchScreen(
                 onQueryChange = onQueryChange,
                 onSearch = onSearch,
                 onPasteLink = onPasteLink,
-                placeholderText = "Buscar canciones, artistas o pegar URL de YouTube/TikTok..."
+                placeholderText = "Buscar videos de YouTube, canciones o pegar link..."
             )
         }
 
@@ -119,7 +121,7 @@ fun SearchScreen(
                         ) {
                             Text(
                                 text = label,
-                                color = if (isSelected) Color.Black else TextPrimaryDark,
+                                color = if (isSelected) Color(0xFF381E72) else TextPrimaryDark,
                                 fontSize = 12.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                             )
@@ -211,11 +213,11 @@ fun SearchScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     listOf(
-                        "Lo-Fi Hip Hop Beats 2026",
-                        "Reggaeton Mix Hits Verano",
-                        "Tutoriales Android Jetpack Compose 60fps",
-                        "Rock Clásico 80s 90s Remasterizado",
-                        "Cyberpunk Synthwave 4K 60FPS"
+                        "Bizarrap & Quevedo Session 52 MP3",
+                        "Coldplay Viva La Vida 4K Video",
+                        "Lofi Girl Beats para Estudiar",
+                        "Luis Fonsi Despacito 1080p",
+                        "Cyberpunk 2077 Night City 60FPS"
                     ).forEach { trendTag ->
                         Row(
                             modifier = Modifier
@@ -268,6 +270,8 @@ fun SearchScreen(
                         item = item,
                         onPlay = { onPlayItem(item) },
                         onDownloadClick = { onDownloadItem(item) },
+                        onDownloadMp3 = { onDownloadMp3(item) },
+                        onDownloadVideo = { onDownloadVideo(item) },
                         onToggleFavorite = { onToggleFavorite(item) }
                     )
                 }

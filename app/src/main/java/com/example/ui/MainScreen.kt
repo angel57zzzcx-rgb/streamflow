@@ -222,6 +222,8 @@ fun MainScreen(viewModel: MainViewModel) {
                         else viewModel.openAudioPlayer(item, trendingList)
                     },
                     onDownloadItem = { viewModel.openDownloadDialog(it) },
+                    onDownloadMp3 = { viewModel.quickDownloadMp3(it) },
+                    onDownloadVideo = { viewModel.quickDownloadVideo(it) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) },
                     onPasteLink = { viewModel.handlePastedLink(it) },
                     onSearchClick = { currentTab = 1 }
@@ -240,6 +242,8 @@ fun MainScreen(viewModel: MainViewModel) {
                         else viewModel.openAudioPlayer(item, searchResults.ifEmpty { trendingList })
                     },
                     onDownloadItem = { viewModel.openDownloadDialog(it) },
+                    onDownloadMp3 = { viewModel.quickDownloadMp3(it) },
+                    onDownloadVideo = { viewModel.quickDownloadVideo(it) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) }
                 )
 
