@@ -221,6 +221,52 @@ fun DownloadsScreen(
             }
         }
 
+        // Device Storage Path & Notification Indicator
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(CardSurfaceDark)
+                    .border(1.dp, GlassBorder, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(CardSurfaceHighlight),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DownloadDone,
+                            contentDescription = null,
+                            tint = CyanPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+
+                    Column {
+                        Text(
+                            text = "Carpeta de destino: /Download",
+                            color = TextPrimaryDark,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Tus archivos MP3/MP4 se guardan en el almacenamiento y emiten notificación como Chrome",
+                            color = TextSecondaryDark,
+                            fontSize = 10.5.sp
+                        )
+                    }
+                }
+            }
+        }
+
         // Active Tasks Section
         item {
             Row(

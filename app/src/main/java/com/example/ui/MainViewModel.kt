@@ -34,7 +34,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val database = AppDatabase.getDatabase(application)
     val repository = MediaRepository(database.mediaDao())
 
-    val downloadManager = DownloadManagerService(repository, viewModelScope)
+    val downloadManager = DownloadManagerService(application.applicationContext, repository, viewModelScope)
     val audioController = AudioPlayerController(viewModelScope)
 
     // Explore / Trending state

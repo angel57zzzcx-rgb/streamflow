@@ -1,5 +1,6 @@
 package com.example.service
 
+import android.media.MediaPlayer
 import com.example.data.model.MediaItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.io.File
 import kotlin.random.Random
 
 data class PlayerState(
@@ -54,10 +56,41 @@ class AudioPlayerController(private val scope: CoroutineScope) {
     private var currentPlaylist: List<MediaItem> = emptyList()
     private var tickerJob: Job? = null
     private var sleepTimerJob: Job? = null
+    private var mediaPlayer: MediaPlayer? = null
 
     fun playTrack(item: MediaItem, playlist: List<MediaItem> = listOf(item)) {
         currentPlaylist = playlist
         val durationMs = if (item.durationSeconds > 0) item.durationSeconds * 1000L else 210_000L
+
+        try {
+            mediaPlayer?.stop()
+            mediaPlayer?.release()
+            mediaPlayer = null
+
+            val filePath = item.localFilePath
+            if (!filePath.isNullOrEmpty() && File(filePath).exists()) {
+                mediaPlayer = MediaPlayer().apply {
+                    setDataSource(filePath)
+                    prepare()
+                    start()
+                    val actualDur = duration.toLong()
+                    if (actualDur > 0) {
+                        _playerState.update { it.copy(durationMs = actualDur) }
+                    }
+                }
+            } else if (item.streamUrl.startsWith("http") && !item.streamUrl.contains("youtube.com")) {
+                mediaPlayer = MediaPlayer().apply {
+                    setDataSource(item.streamUrl)
+                    prepareAsync()
+                    setOnPreparedListener { mp ->
+                        mp.start()
+                        if (mp.duration > 0) {
+                            _playerState.update { it.copy(durationMs = mp.duration.toLong()) }
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {}
 
         _playerState.update {
             it.copy(
@@ -78,13 +111,16 @@ class AudioPlayerController(private val scope: CoroutineScope) {
         _playerState.update { it.copy(isPlaying = newPlaying) }
 
         if (newPlaying) {
+            try { mediaPlayer?.start() } catch (_: Exception) {}
             startPlaybackTicker()
         } else {
+            try { mediaPlayer?.pause() } catch (_: Exception) {}
             tickerJob?.cancel()
         }
     }
 
     fun seekTo(positionMs: Long) {
+        try { mediaPlayer?.seekTo(positionMs.toInt()) } catch (_: Exception) {}
         _playerState.update {
             it.copy(currentPositionMs = positionMs.coerceIn(0L, it.durationMs))
         }
@@ -213,6 +249,11 @@ class AudioPlayerController(private val scope: CoroutineScope) {
     fun release() {
         tickerJob?.cancel()
         sleepTimerJob?.cancel()
+        try {
+            mediaPlayer?.stop()
+            mediaPlayer?.release()
+        } catch (_: Exception) {}
+        mediaPlayer = null
         _playerState.update { it.copy(isPlaying = false) }
     }
 }
