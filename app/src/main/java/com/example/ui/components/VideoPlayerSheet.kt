@@ -5,6 +5,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.animation.AnimatedVisibility
+import com.example.service.LinkExtractor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -157,14 +158,23 @@ fun VideoPlayerSheet(
                     .aspectRatio(16f / 9f)
                     .background(Color.Black)
             ) {
-                val ytId = item.youtubeVideoId
+                val ytId = item.youtubeVideoId.ifEmpty { LinkExtractor.extractYoutubeId(item.streamUrl) ?: "" }
                 if (ytId.isNotEmpty()) {
                     AndroidView(
                         factory = { context ->
                             WebView(context).apply {
-                                settings.javaScriptEnabled = true
-                                settings.domStorageEnabled = true
-                                settings.mediaPlaybackRequiresUserGesture = false
+                                settings.apply {
+                                    javaScriptEnabled = true
+                                    domStorageEnabled = true
+                                    databaseEnabled = true
+                                    allowFileAccess = true
+                                    allowContentAccess = true
+                                    mediaPlaybackRequiresUserGesture = false
+                                    loadWithOverviewMode = true
+                                    useWideViewPort = true
+                                    mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                                    userAgentString = "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36"
+                                }
                                 webChromeClient = WebChromeClient()
                                 webViewClient = WebViewClient()
                                 val embedHtml = """
@@ -174,14 +184,14 @@ fun VideoPlayerSheet(
                                         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
                                         <style>
                                             * { margin:0; padding:0; box-sizing:border-box; background-color:#000; }
-                                            body, html { width:100%; height:100%; overflow:hidden; }
-                                            iframe { width:100%; height:100%; border:none; }
+                                            body, html { width:100%; height:100%; overflow:hidden; background-color:#000; }
+                                            iframe { width:100%; height:100%; border:none; position:absolute; top:0; left:0; }
                                         </style>
                                     </head>
                                     <body>
                                         <iframe 
-                                            src="https://www.youtube.com/embed/$ytId?autoplay=1&controls=1&rel=0&modestbranding=1&playsinline=1" 
-                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                            src="https://www.youtube-nocookie.com/embed/$ytId?autoplay=1&playsinline=1&enablejsapi=1&rel=0&modestbranding=1&fs=1" 
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
                                             allowfullscreen>
                                         </iframe>
                                     </body>
@@ -197,8 +207,12 @@ fun VideoPlayerSheet(
                     AndroidView(
                         factory = { context ->
                             WebView(context).apply {
-                                settings.javaScriptEnabled = true
-                                settings.mediaPlaybackRequiresUserGesture = false
+                                settings.apply {
+                                    javaScriptEnabled = true
+                                    domStorageEnabled = true
+                                    mediaPlaybackRequiresUserGesture = false
+                                    mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                                }
                                 val videoUrl = item.streamUrl.ifEmpty { "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" }
                                 val videoHtml = """
                                     <!DOCTYPE html>
@@ -207,6 +221,7 @@ fun VideoPlayerSheet(
                                         <meta name="viewport" content="width=device-width, initial-scale=1.0">
                                         <style>
                                             * { margin:0; padding:0; background-color:#000; }
+                                            body, html { width:100%; height:100%; overflow:hidden; display:flex; justify-content:center; align-items:center; background:#000; }
                                             video { width:100%; height:100%; object-fit:contain; }
                                         </style>
                                     </head>

@@ -123,9 +123,9 @@ fun MainScreen(viewModel: MainViewModel) {
     }
 
     val navItems = listOf(
-        NavTabItem("Inicio", Icons.Default.Home, "nav_home"),
-        NavTabItem("Buscar", Icons.Default.Search, "nav_search"),
         NavTabItem("YouTube", Icons.Default.SmartDisplay, "nav_youtube"),
+        NavTabItem("Explorar", Icons.Default.Home, "nav_explore"),
+        NavTabItem("Buscar", Icons.Default.Search, "nav_search"),
         NavTabItem("Descargas", Icons.Default.Download, "nav_downloads"),
         NavTabItem("Biblioteca", Icons.Default.Folder, "nav_library")
     )
@@ -217,7 +217,13 @@ fun MainScreen(viewModel: MainViewModel) {
                 .padding(innerPadding)
         ) {
             when (currentTab) {
-                0 -> HomeScreen(
+                0 -> YouTubeBrowserScreen(
+                    onDownloadItem = { viewModel.openDownloadDialog(it) },
+                    onDownloadMp3 = { viewModel.quickDownloadMp3(it) },
+                    onDownloadVideo = { viewModel.quickDownloadVideo(it) }
+                )
+
+                1 -> HomeScreen(
                     trendingItems = trendingList,
                     categories = viewModel.repository.getCategories(),
                     selectedCategory = selectedCategory,
@@ -231,11 +237,11 @@ fun MainScreen(viewModel: MainViewModel) {
                     onDownloadVideo = { viewModel.quickDownloadVideo(it) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) },
                     onPasteLink = { viewModel.handlePastedLink(it) },
-                    onSearchClick = { currentTab = 1 },
-                    onOpenYouTubeTab = { currentTab = 2 }
+                    onSearchClick = { currentTab = 2 },
+                    onOpenYouTubeTab = { currentTab = 0 }
                 )
 
-                1 -> SearchScreen(
+                2 -> SearchScreen(
                     query = searchQuery,
                     onQueryChange = { viewModel.onSearchQueryChanged(it) },
                     onSearch = { viewModel.performSearch(it) },
@@ -252,12 +258,6 @@ fun MainScreen(viewModel: MainViewModel) {
                     onDownloadMp3 = { viewModel.quickDownloadMp3(it) },
                     onDownloadVideo = { viewModel.quickDownloadVideo(it) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) }
-                )
-
-                2 -> YouTubeBrowserScreen(
-                    onDownloadItem = { viewModel.openDownloadDialog(it) },
-                    onDownloadMp3 = { viewModel.quickDownloadMp3(it) },
-                    onDownloadVideo = { viewModel.quickDownloadVideo(it) }
                 )
 
                 3 -> DownloadsScreen(
