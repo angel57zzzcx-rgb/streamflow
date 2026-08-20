@@ -42,9 +42,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val selectedCategory: StateFlow<String> = _selectedCategory.asStateFlow()
 
     private val _trendingList = MutableStateFlow<List<MediaItem>>(repository.getTrendingMedia())
-    val trendingList: StateFlow<List<MediaItem>> = combine(_trendingList, _selectedCategory) { list, category ->
-        if (category == "Todas") list else list.filter { it.category.equals(category, ignoreCase = true) }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), repository.getTrendingMedia())
+    val trendingList: StateFlow<List<MediaItem>> = _trendingList.asStateFlow()
+
+    private val _isRefreshingFeed = MutableStateFlow(false)
+    val isRefreshingFeed: StateFlow<Boolean> = _isRefreshingFeed.asStateFlow()
+
+    init {
+        refreshYouTubeFeed()
+    }
+
+    fun refreshYouTubeFeed() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _isRefreshingFeed.value = true
+            try {
+                val feed = repository.getTrendingMediaAsync(_selectedCategory.value)
+                if (feed.isNotEmpty()) {
+                    _trendingList.value = feed
+                }
+            } catch (e: Exception) {
+                // Keep default catalog
+            } finally {
+                _isRefreshingFeed.value = false
+            }
+        }
+    }
 
     // Search state
     private val _searchQuery = MutableStateFlow("")
@@ -98,16 +119,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val activeDownloads = downloadManager.downloadTasks
     val turboMode = downloadManager.turboMode
 
+    // Live Suggestions
+    private val _liveSuggestions = MutableStateFlow<List<String>>(emptyList())
+    val liveSuggestions: StateFlow<List<String>> = _liveSuggestions.asStateFlow()
+
     fun selectCategory(category: String) {
         _selectedCategory.value = category
+        viewModelScope.launch(Dispatchers.IO) {
+            _isRefreshingFeed.value = true
+            try {
+                val feed = repository.getTrendingMediaAsync(category)
+                _trendingList.value = feed
+            } catch (e: Exception) {
+                // Ignore
+            } finally {
+                _isRefreshingFeed.value = false
+            }
+        }
     }
 
     fun onSearchQueryChanged(query: String) {
         _searchQuery.value = query
         if (query.isBlank()) {
             _searchResults.value = emptyList()
+            _liveSuggestions.value = emptyList()
             _isSearching.value = false
             return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val suggestions = com.example.service.YouTubeSearchService.getLiveSuggestions(query)
+            _liveSuggestions.value = suggestions
         }
         performSearch(query)
     }
@@ -116,7 +157,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             _isSearching.value = true
             repository.addSearchQuery(query)
-            val results = repository.searchMedia(query)
+            val results = repository.searchMediaAsync(query)
             _searchResults.value = results
             _isSearching.value = false
         }
@@ -125,12 +166,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun handlePastedLink(link: String) {
         val clean = link.trim()
         if (clean.isBlank()) return
-        if (LinkExtractor.isUrl(clean)) {
-            val item = LinkExtractor.resolveFromUrl(clean)
-            _selectedItemForDownload.value = item
-            showToast("Enlace multimedia analizado con éxito")
-        } else {
-            onSearchQueryChanged(clean)
+        viewModelScope.launch(Dispatchers.IO) {
+            if (LinkExtractor.isUrl(clean)) {
+                val resolved = com.example.service.YouTubeSearchService.resolveDirectYouTubeUrl(clean)
+                    ?: LinkExtractor.resolveFromUrl(clean)
+                _selectedItemForDownload.value = resolved
+                showToast("Video de YouTube analizado con éxito")
+            } else {
+                onSearchQueryChanged(clean)
+            }
         }
     }
 
@@ -146,6 +190,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         downloadManager.startDownload(item, format)
         _selectedItemForDownload.value = null
         showToast("Descarga iniciada: ${item.title} (${format.qualityString})")
+    }
+
+    fun quickDownloadMp3(item: MediaItem) {
+        val formats = LinkExtractor.getFormatOptions(item)
+        val mp3Format = formats.firstOrNull { it.id == "audio_mp3_320" }
+            ?: formats.firstOrNull { it.mediaType == MediaType.AUDIO }
+            ?: formats.first()
+        startDownload(item, mp3Format)
+    }
+
+    fun quickDownloadVideo(item: MediaItem) {
+        val formats = LinkExtractor.getFormatOptions(item)
+        val videoFormat = formats.firstOrNull { it.id == "video_1080p" }
+            ?: formats.firstOrNull { it.mediaType == MediaType.VIDEO }
+            ?: formats.first()
+        startDownload(item, videoFormat)
     }
 
     fun openVideoPlayer(item: MediaItem) {

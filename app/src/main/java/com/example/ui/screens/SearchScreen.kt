@@ -65,9 +65,12 @@ fun SearchScreen(
     onPasteLink: (String) -> Unit,
     searchResults: List<MediaItem>,
     searchHistory: List<String>,
+    liveSuggestions: List<String> = emptyList(),
     isSearching: Boolean,
     onPlayItem: (MediaItem) -> Unit,
     onDownloadItem: (MediaItem) -> Unit,
+    onDownloadMp3: (MediaItem) -> Unit,
+    onDownloadVideo: (MediaItem) -> Unit,
     onToggleFavorite: (MediaItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -92,8 +95,47 @@ fun SearchScreen(
                 onQueryChange = onQueryChange,
                 onSearch = onSearch,
                 onPasteLink = onPasteLink,
-                placeholderText = "Buscar canciones, artistas o pegar URL de YouTube/TikTok..."
+                placeholderText = "Buscar cualquier video de YouTube o canción..."
             )
+        }
+
+        // Live YouTube Suggestions when typing
+        if (query.isNotEmpty() && liveSuggestions.isNotEmpty() && !isSearching) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(CardSurfaceDark)
+                        .border(1.dp, GlassBorder, RoundedCornerShape(14.dp))
+                        .padding(8.dp)
+                ) {
+                    Text(
+                        text = "Sugerencias de YouTube en Vivo",
+                        color = CyanPrimary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                    liveSuggestions.forEach { suggestion ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable {
+                                    onQueryChange(suggestion)
+                                    onSearch(suggestion)
+                                }
+                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Default.Search, contentDescription = null, tint = TextMutedDark, modifier = Modifier.size(16.dp))
+                            Text(text = suggestion, color = TextPrimaryDark, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
         }
 
         // Filter Pills when there's a search
@@ -119,7 +161,7 @@ fun SearchScreen(
                         ) {
                             Text(
                                 text = label,
-                                color = if (isSelected) Color.Black else TextPrimaryDark,
+                                color = if (isSelected) Color(0xFF381E72) else TextPrimaryDark,
                                 fontSize = 12.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                             )
@@ -211,11 +253,11 @@ fun SearchScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     listOf(
-                        "Lo-Fi Hip Hop Beats 2026",
-                        "Reggaeton Mix Hits Verano",
-                        "Tutoriales Android Jetpack Compose 60fps",
-                        "Rock Clásico 80s 90s Remasterizado",
-                        "Cyberpunk Synthwave 4K 60FPS"
+                        "Bizarrap & Quevedo Session 52 MP3",
+                        "Coldplay Viva La Vida 4K Video",
+                        "Lofi Girl Beats para Estudiar",
+                        "Luis Fonsi Despacito 1080p",
+                        "Cyberpunk 2077 Night City 60FPS"
                     ).forEach { trendTag ->
                         Row(
                             modifier = Modifier
@@ -268,6 +310,8 @@ fun SearchScreen(
                         item = item,
                         onPlay = { onPlayItem(item) },
                         onDownloadClick = { onDownloadItem(item) },
+                        onDownloadMp3 = { onDownloadMp3(item) },
+                        onDownloadVideo = { onDownloadVideo(item) },
                         onToggleFavorite = { onToggleFavorite(item) }
                     )
                 }

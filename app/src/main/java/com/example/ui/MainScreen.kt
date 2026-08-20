@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -60,6 +61,9 @@ import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.SearchScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.YouTubeBrowserScreen
+import com.example.ui.screens.SearchScreen
+import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.CardSurfaceDark
 import com.example.ui.theme.CyanPrimary
 import com.example.ui.theme.DeepDarkBackground
@@ -87,6 +91,7 @@ fun MainScreen(viewModel: MainViewModel) {
     val searchResults by viewModel.searchResults.collectAsStateWithLifecycle()
     val isSearching by viewModel.isSearching.collectAsStateWithLifecycle()
     val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
+    val liveSuggestions by viewModel.liveSuggestions.collectAsStateWithLifecycle()
 
     val downloadedMedia by viewModel.downloadedMedia.collectAsStateWithLifecycle()
     val downloadedAudio by viewModel.downloadedAudio.collectAsStateWithLifecycle()
@@ -118,11 +123,11 @@ fun MainScreen(viewModel: MainViewModel) {
     }
 
     val navItems = listOf(
-        NavTabItem("Explorar", Icons.Default.Home, "nav_home"),
+        NavTabItem("Inicio", Icons.Default.Home, "nav_home"),
         NavTabItem("Buscar", Icons.Default.Search, "nav_search"),
+        NavTabItem("YouTube", Icons.Default.SmartDisplay, "nav_youtube"),
         NavTabItem("Descargas", Icons.Default.Download, "nav_downloads"),
-        NavTabItem("Biblioteca", Icons.Default.Folder, "nav_library"),
-        NavTabItem("Ajustes", Icons.Default.Settings, "nav_settings")
+        NavTabItem("Biblioteca", Icons.Default.Folder, "nav_library")
     )
 
     Scaffold(
@@ -160,7 +165,7 @@ fun MainScreen(viewModel: MainViewModel) {
                             selected = isSelected,
                             onClick = { currentTab = index },
                             icon = {
-                                if (index == 2 && activeDownloadCount > 0) {
+                                if (index == 3 && activeDownloadCount > 0) {
                                     BadgedBox(
                                         badge = {
                                             Badge(
@@ -222,9 +227,12 @@ fun MainScreen(viewModel: MainViewModel) {
                         else viewModel.openAudioPlayer(item, trendingList)
                     },
                     onDownloadItem = { viewModel.openDownloadDialog(it) },
+                    onDownloadMp3 = { viewModel.quickDownloadMp3(it) },
+                    onDownloadVideo = { viewModel.quickDownloadVideo(it) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) },
                     onPasteLink = { viewModel.handlePastedLink(it) },
-                    onSearchClick = { currentTab = 1 }
+                    onSearchClick = { currentTab = 1 },
+                    onOpenYouTubeTab = { currentTab = 2 }
                 )
 
                 1 -> SearchScreen(
@@ -234,16 +242,25 @@ fun MainScreen(viewModel: MainViewModel) {
                     onPasteLink = { viewModel.handlePastedLink(it) },
                     searchResults = searchResults,
                     searchHistory = searchHistory,
+                    liveSuggestions = liveSuggestions,
                     isSearching = isSearching,
                     onPlayItem = { item ->
                         if (item.mediaType == MediaType.VIDEO) viewModel.openVideoPlayer(item)
                         else viewModel.openAudioPlayer(item, searchResults.ifEmpty { trendingList })
                     },
                     onDownloadItem = { viewModel.openDownloadDialog(it) },
+                    onDownloadMp3 = { viewModel.quickDownloadMp3(it) },
+                    onDownloadVideo = { viewModel.quickDownloadVideo(it) },
                     onToggleFavorite = { viewModel.toggleFavorite(it) }
                 )
 
-                2 -> DownloadsScreen(
+                2 -> YouTubeBrowserScreen(
+                    onDownloadItem = { viewModel.openDownloadDialog(it) },
+                    onDownloadMp3 = { viewModel.quickDownloadMp3(it) },
+                    onDownloadVideo = { viewModel.quickDownloadVideo(it) }
+                )
+
+                3 -> DownloadsScreen(
                     downloadTasks = activeDownloads,
                     turboMode = turboMode,
                     onToggleTurboMode = { viewModel.downloadManager.setTurboMode(it) },
@@ -257,7 +274,7 @@ fun MainScreen(viewModel: MainViewModel) {
                     }
                 )
 
-                3 -> LibraryScreen(
+                4 -> LibraryScreen(
                     downloadedMedia = downloadedMedia,
                     downloadedAudio = downloadedAudio,
                     downloadedVideo = downloadedVideo,
@@ -275,14 +292,6 @@ fun MainScreen(viewModel: MainViewModel) {
                     onDeleteDownloaded = { viewModel.deleteDownloadedItem(it) },
                     onCreatePlaylist = { viewModel.createPlaylist(it) },
                     onGoToExplore = { currentTab = 0 }
-                )
-
-                4 -> SettingsScreen(
-                    turboMode = turboMode,
-                    onToggleTurboMode = { viewModel.downloadManager.setTurboMode(it) },
-                    onClearCache = {
-                        viewModel.clearNotification()
-                    }
                 )
             }
         }
